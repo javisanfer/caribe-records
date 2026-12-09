@@ -39,7 +39,7 @@ function MediaBlock({ value, onChange }) {
         onChange={(event) => onChange(event.target.value)} />
     </label>
     {media?.src ? <EditorialPlayer media={media} preview />
-      : value?.trim() && <small role="status">{media?.href ? "Este enlace se mostrará como enlace externo." : "Pega un enlace completo o el iframe de YouTube, Spotify o Internet Archive."}</small>}
+      : value?.trim() && <small role="status">{media?.href ? "Este enlace se mostrará como enlace externo." : "Pega un enlace completo o el iframe de Bandcamp, YouTube, Spotify o Internet Archive."}</small>}
   </div>;
 }
 

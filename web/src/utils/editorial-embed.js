@@ -5,8 +5,9 @@ function pixelSize(tag, name) {
   return size > 0 && size <= 4096 ? size : undefined;
 }
 export function editorialEmbed(value) {
-  const input = value?.trim();
-  if (!input) return null;
+  const pasted = value?.trim();
+  if (!pasted) return null;
+  const input = /^\\<iframe\b/i.test(pasted) ? pasted.replace(/\\([<>:])/g, "$1") : pasted;
   const iframe = /^<iframe\b/i.test(input);
   const src = iframe ? input.match(/\s+src\s*=\s*(["'])(.*?)\1/i)?.[2]?.replace(/&amp;/g, "&") : input;
   let url;
@@ -14,6 +15,16 @@ export function editorialEmbed(value) {
   if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
 
   const parts = url.pathname.split("/").filter(Boolean);
+  if (url.origin === "https://bandcamp.com" && parts[0] === "EmbeddedPlayer"
+    && /^(album|track)=\d+$/.test(parts[1]) && parts.slice(2).every(part => /^[\w-]+=[\w.-]+$/.test(part))) {
+    const tag = iframe ? input.split(">", 1)[0] + ">" : "";
+    const style = tag.match(/\sstyle\s*=\s*(["'])([\s\S]*?)\1/i)?.[2] || "";
+    const dimension = name => {
+      const pixels = Number(style.match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*(\\d+)px\\s*(?:;|$)`, "i"))?.[1]);
+      return pixels > 0 && pixels <= 4096 ? pixels : pixelSize(tag, name);
+    };
+    return { src: url.origin + url.pathname, provider: "Bandcamp", width: dimension("width"), height: dimension("height") };
+  }
   if (["archive.org", "www.archive.org"].includes(url.hostname) && ["embed", "details"].includes(parts[0])
     && parts.length === 2 && /^[a-zA-Z0-9_.-]+$/.test(parts[1])) {
     const player = new URL("/embed/" + parts[1], "https://archive.org");
