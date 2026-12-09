@@ -85,21 +85,13 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre("save", function (next) {
+userSchema.pre("save", async function () {
   if (this.isNew && ADMIN_EMAILS.includes(this.email)) {
     this.role = 'admin';
   }
 
   if (this.isModified("password")) {
-    bcrypt
-      .hash(this.password, SALT_WORK_FACTOR)
-      .then((hash) => {
-        this.password = hash;
-        next();
-      })
-      .catch((error) => next(error));
-  } else {
-    next();
+    this.password = await bcrypt.hash(this.password, SALT_WORK_FACTOR);
   }
 });
 
