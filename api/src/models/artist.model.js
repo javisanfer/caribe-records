@@ -85,11 +85,10 @@ const artistSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // --- Hooks y virtuals ---
-artistSchema.pre("save", function (next) {
+artistSchema.pre("save", function () {
   if (!this.slug && this.name) {
     this.slug = slugify(this.name, { lower: true, strict: true, trim: true });
   }
-  next();
 });
 
 // --- Índices ---

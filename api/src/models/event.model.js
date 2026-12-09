@@ -45,24 +45,18 @@ eventSchema.index(
 // -----------------------------------------------------------
 // Hook pre-save: genera slug automáticamente y evita duplicados
 // -----------------------------------------------------------
-eventSchema.pre("save", async function(next) {
-  try {
-    if ((!this.slug || this.slug.trim() === "") && this.title) {
-      const base = slugify(this.title, { lower: true, strict: true, trim: true });
-      let candidate = base;
-      let n = 2;
+eventSchema.pre("save", async function() {
+  if ((!this.slug || this.slug.trim() === "") && this.title) {
+    const base = slugify(this.title, { lower: true, strict: true, trim: true });
+    let candidate = base;
+    let n = 2;
 
-      // Evita colisiones en caso de slugs iguales
-      while (await this.constructor.exists({ slug: candidate })) {
-        candidate = `${base}-${n++}`;
-      }
-
-      this.slug = candidate;
+    // Evita colisiones en caso de slugs iguales
+    while (await this.constructor.exists({ slug: candidate })) {
+      candidate = `${base}-${n++}`;
     }
 
-    next();
-  } catch (err) {
-    next(err);
+    this.slug = candidate;
   }
 });
 
