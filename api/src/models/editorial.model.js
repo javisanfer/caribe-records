@@ -78,15 +78,14 @@ editorialSchema.index({ status: 1, publishAt: -1 });
 editorialSchema.index({ title: "text", subtitle: "text", excerpt: "text" });
 
 // ----- Hooks -----
-editorialSchema.pre("validate", function(next) {
+editorialSchema.pre("validate", function() {
   if (this.status !== "draft") {
     if (!this.hero?.url) this.invalidate("hero.url", "Hero image is required before publishing");
     if (!this.blocks?.length) this.invalidate("blocks", "Content is required before publishing");
   }
-  next();
 });
 
-editorialSchema.pre("save", async function(next) {
+editorialSchema.pre("save", async function() {
   if (!this.slug && this.title) {
     const base = slugify(this.title, { lower: true, strict: true, trim: true });
     let candidate = base;
@@ -98,7 +97,7 @@ editorialSchema.pre("save", async function(next) {
   }
 
   if (this.status === "scheduled" && !this.publishAt) {
-    return next(new Error("publishAt es obligatorio cuando status=scheduled"));
+    throw new Error("publishAt es obligatorio cuando status=scheduled");
   }
 
   const words = (this.blocks || [])
@@ -112,7 +111,6 @@ editorialSchema.pre("save", async function(next) {
   this.wordCount = words;
   this.readingTime = Math.max(1, Math.round(words / 200));
 
-  next();
 });
 
 // ----- Métodos -----
